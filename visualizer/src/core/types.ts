@@ -107,3 +107,22 @@ export interface RoutesFile {
 /** Bentuk jalan tiap edge: id edge -> daftar titik [lon, lat]. */
 export type GeometryMap = Record<number, [number, number][]>
 
+/** Satu fase Dinic: hasil BFS (level tiap simpul) dan ruas level graph. sinkLevel null = T tidak terjangkau (selesai). */
+export interface DinicPhase {
+  phase: number
+  levels: Record<number, number>
+  sinkLevel: number | null
+  levelEdges: { edgeId: number; backward: boolean }[]
+}
+
+/** Langkah Dinic = satu jalur blocking flow di level graph fase `phase`. */
+export interface DinicStep extends TraceStep {
+  phase: number
+  backward: number[] // id edge yang dilewati lewat sisi balik residual
+}
+
+export interface DinicTrace extends Omit<Trace, 'steps'> {
+  phases: DinicPhase[]
+  steps: DinicStep[]
+  stats: { bfsPhases: number; augmentingPaths: number }
+}
