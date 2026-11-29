@@ -10,6 +10,7 @@ import IterativePanel from './components/IterativePanel.vue'
 import IterativePlayer from './components/IterativePlayer.vue'
 import Legend from './components/Legend.vue'
 import MapCanvas from './components/MapCanvas.vue'
+import RouteFlowNote from './components/RouteFlowNote.vue'
 import RoutePanel from './components/RoutePanel.vue'
 import SensitivityPanel from './components/SensitivityPanel.vue'
 import StepPlayer from './components/StepPlayer.vue'
@@ -532,6 +533,15 @@ const isMarketActive = computed(() =>
             :selected-route-id="selectedRouteId"
             @choose-pair="choosePair"
             @choose-route="(id) => (selectedRouteId = id)"
+          />
+          <RouteFlowNote
+            v-if="viewMode === 'single' && selectedRoute && topology && activeTrace"
+            :topology="topology"
+            :trace="activeTrace"
+            :route="selectedRoute"
+            :edge-flows="currentEdgeFlows"
+            :step-index="currentStepIndex"
+            :is-final="isAtFinalStep"
           />
         </section>
 
