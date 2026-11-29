@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "caseId": "case_04_pasar_tumpah",
+    "algorithm": "dinic",
+    "source": 2,
+    "sink": 3,
+    "alpha": 0.4,
+    "pasarActive": true
+  },
+  "effectiveCapacity": {
+    "0": 1204.0,
+    "1": 1204.0,
+    "2": 2846.5,
+    "3": 1372.6,
+    "4": 3094.0,
+    "5": 1372.6,
+    "6": 1372.6,
+    "7": 1047.5,
+    "8": 2846.5,
+    "9": 2846.5,
+    "10": 1047.5,
+    "11": 3094.0,
+    "12": 1047.5,
+    "13": 2924.0,
+    "14": 2690.1,
+    "15": 1047.5,
+    "16": 2924.0,
+    "17": 2690.1,
+    "18": 1204.0,
+    "19": 0.0,
+    "20": 674.2,
+    "21": 674.2,
+    "22": 674.2,
+    "23": 674.2,
+    "24": 674.2,
+    "25": 2896.0,
+    "26": 4826.6,
+    "27": 4826.6,
+    "28": 4826.6,
+    "29": 2924.0,
+    "30": 3094.0,
+    "31": 100000.0,
+    "32": 100000.0,
+    "33": 100000.0,
+    "34": 100000.0
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "levels": {
+        "2": 0,
+        "3": 8,
+        "4": 7,
+        "7": 3,
+        "8": 1,
+        "9": 2,
+        "10": 4,
+        "11": 2,
+        "14": 6,
+        "17": 7,
+        "18": 5,
+        "19": 6,
+        "20": 7,
+        "21": 8,
+        "24": 4,
+        "25": 5,
+        "26": 6,
+        "27": 8
+      },
+      "sinkLevel": 8,
+      "levelEdges": [
+        {
+          "edgeId": 4,
+          "backward": false
+        },
+        {
+          "edgeId": 5,
+          "backward": false
+        },
+        {
+          "edgeId": 6,
+          "backward": false
+        },
+        {
+          "edgeId": 7,
+          "backward": false
+        },
+        {
+          "edgeId": 8,
+          "backward": false
+        },
+        {
+          "edgeId": 9,
+          "backward": false
+        },
+        {
+          "edgeId": 11,
+          "backward": false
+        },
+        {
+          "edgeId": 12,
+          "backward": false
+        },
+        {
+          "edgeId": 13,
+          "backward": false
+        },
+        {
+          "edgeId": 14,
+          "backward": false
+        },
+        {
+          "edgeId": 25,
+          "backward": false
+        },
+        {
+          "edgeId": 26,
+          "backward": false
+        },
+        {
+          "edgeId": 27,
+          "backward": false
+        },
+        {
+          "edgeId": 28,
+          "backward": false
+        },
+        {
+          "edgeId": 29,
+          "backward": false
+        },
+        {
+          "edgeId": 30,
+          "backward": false
+        },
+        {
+          "edgeId": 34,
+          "backward": false
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "levels": {
+        "2": 0,
+        "8": 1,
+        "11": 2
+      },
+      "sinkLevel": null,
+      "levelEdges": [
+        {
+          "edgeId": 5,
+          "backward": false
+        },
+        {
+          "edgeId": 6,
+          "backward": false
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "phase": 1,
+      "path": [
+        5,
+        7,
+        8,
+        4,
+        25,
+        26,
+        27,
+        28
+      ],
+      "backward": [],
+      "bottleneck": 1047.5,
+      "totalFlow": 1047.5,
+      "edgeFlows": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 1047.5,
+        "5": 1047.5,
+        "6": 0.0,
+        "7": 1047.5,
+        "8": 1047.5,
+        "9": 0.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 0.0,
+        "13": 0.0,
+        "14": 0.0,
+        "15": 0.0,
+        "16": 0.0,
+        "17": 0.0,
+        "18": 0.0,
+        "19": 0.0,
+        "20": 0.0,
+        "21": 0.0,
+        "22": 0.0,
+        "23": 0.0,
+        "24": 0.0,
+        "25": 1047.5,
+        "26": 1047.5,
+        "27": 1047.5,
+        "28": 1047.5,
+        "29": 0.0,
+        "30": 0.0,
+        "31": 0.0,
+        "32": 0.0,
+        "33": 0.0,
+        "34": 0.0
+      },
+      "narrative": "Fase 1, jalur ke-1: DFS di level graph lewat Jl. Dipati Ukur (Tengah) → Jl. Hasanuddin → Jl. Ir. H. Djuanda → Jl. Surapati (Barat) → Jl. Gasibu Atas → Jl. Surapati (depan Telkom) → Jl. Surapati Timur → Jl. Surapati ke PUSDAI. Sisa tersempit 1047.5 skr/jam, total arus 1047.5 skr/jam."
+    }
+  ],
+  "result": {
+    "maxFlow": 1047.5,
+    "minCut": [
+      7,
+      19
+    ],
+    "sourceSide": [
+      2,
+      8,
+      11
+    ]
+  },
+  "stats": {
+    "bfsPhases": 2,
+    "augmentingPaths": 1
+  }
+}

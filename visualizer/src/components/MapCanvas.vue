@@ -42,6 +42,9 @@ const props = withDefaults(
     /** berubah = jalur langkah ini digambar ruas demi ruas dari S ke T selama revealMs */
     revealKey?: number
     revealMs?: number
+    /** Dinic: level tiap simpul hasil BFS fase ini, dan ruas level graph (null = bukan mode Dinic) */
+    nodeLevels?: Record<number, number> | null
+    levelEdgeIds?: number[] | null
   }>(),
   {
     geometry: () => ({}),
@@ -62,7 +65,9 @@ const props = withDefaults(
     compact: false,
     previousEdgeFlows: () => ({}),
     revealKey: 0,
-    revealMs: 0
+    revealMs: 0,
+    nodeLevels: null,
+    levelEdgeIds: null
   }
 )
 
@@ -81,6 +86,7 @@ let resizeObserver: ResizeObserver | null = null
 let lastFitKey = ''
 
 const NEUTRAL = '#94a3b8' // ruas yang arusnya 0
+const LEVEL = '#0891b2' // ruas level graph Dinic yang belum dialiri
 
 // jumlah ruas jalur langkah ini yang sudah digambar; Infinity = semua
 let revealed = Infinity
@@ -230,6 +236,7 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
     ? computeResidualEdges(props.topology.edges, props.edgeFlows, props.effectiveCapacities)
     : []
   const forwardResidualIds = new Set(residualList.filter((r) => !r.isBackward).map((r) => r.originalEdgeId))
+  const levelSet = props.levelEdgeIds ? new Set(props.levelEdgeIds) : null
 
   for (const edge of props.topology.edges) {
     if (edge.isVirtual) continue
@@ -255,10 +262,12 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
 
     // --- warna & gaya
     const isMarketNow = !!edge.isMarket && props.marketActive
-    const isContext = props.halos.length > 0 && !inHalo.has(edge.id) && flow === 0 && visible === null
-    let color = flow > 0 ? getFlowRatioColor(flow, capacity) : isContext ? '#b8c2d1' : NEUTRAL
+    const inLevel = !!levelSet?.has(edge.id)
+    const isContext =
+      flow === 0 && ((levelSet !== null && !inLevel) || (props.halos.length > 0 && !inHalo.has(edge.id) && visible === null))
+    let color = flow > 0 ? getFlowRatioColor(flow, capacity) : inLevel ? LEVEL : isContext ? '#b8c2d1' : NEUTRAL
     let weight = isContext ? Math.max(2.5, baseWeight * 0.7) : baseWeight
-    let dash: string | undefined
+    let dash: string | undefined = inLevel && flow === 0 ? '7, 5' : undefined
     let opacity = isContext ? 0.7 : 0.95
 
     if (isClosed) {
@@ -364,8 +373,24 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
   }
 }
 
+function levelIcon(level: number) {
+  return L.divIcon({
+    className: 'node-level',
+    html: `<div style="background:${LEVEL}; color:#fff; border:1.5px solid #fff; border-radius:6px; padding:0 5px; display:inline-block; width:max-content; font-size:11px; font-weight:800; line-height:15px; box-shadow:0 1px 3px rgba(0,0,0,.3); transform: translate(6px, -22px);">L${level}</div>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  })
+}
+
 function renderNodes(nodeMap: Map<number, NodeDef>) {
   if (!nodeLayer || !props.topology) return
+  if (props.nodeLevels) {
+    for (const [id, level] of Object.entries(props.nodeLevels)) {
+      const node = nodeMap.get(Number(id))
+      if (!node || node.type === 'supersource' || node.type === 'supersink') continue
+      nodeLayer.addLayer(L.marker(toLatLng(node.pos), { icon: levelIcon(level), interactive: false, zIndexOffset: 900 }))
+    }
+  }
   const visible = props.visibleEdgeIds ? new Set(props.visibleEdgeIds) : null
   const touched = new Set<number>()
   if (visible) {
@@ -453,7 +478,9 @@ watch(
     props.visibleEdgeIds,
     props.halos,
     props.activeTerminals,
-    props.marketActive
+    props.marketActive,
+    props.nodeLevels,
+    props.levelEdgeIds
   ],
   renderGraph,
   { deep: true }

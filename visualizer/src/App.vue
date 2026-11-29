@@ -4,6 +4,7 @@ import AlgorithmPanel from './components/AlgorithmPanel.vue'
 import ConditionCompare from './components/ConditionCompare.vue'
 import ConditionToggle from './components/ConditionToggle.vue'
 import CutPanel from './components/CutPanel.vue'
+import DinicPanel from './components/DinicPanel.vue'
 import InspectPanel from './components/InspectPanel.vue'
 import IterativeEmbed from './components/IterativeEmbed.vue'
 import IterativePanel from './components/IterativePanel.vue'
@@ -17,7 +18,8 @@ import StepPlayer from './components/StepPlayer.vue'
 import { useComparison } from './composables/useComparison'
 import { useReplay } from './composables/useReplay'
 import { diffIterativeTrace, solveMaxFlow, type IterativeTrace, type MaxFlowResult, type TerminalPairId } from './core/iterative'
-import { loadGeometry, loadIterativeTrace, loadManifest, loadRoutes, loadTopology, loadTrace } from './core/loader'
+import { dinicTimeline, flowsAt, totalAt } from './core/dinic'
+import { loadDinicTrace, loadGeometry, loadIterativeTrace, loadManifest, loadRoutes, loadTopology, loadTrace } from './core/loader'
 import {
   describeCondition,
   findDefaultRun,
@@ -26,7 +28,7 @@ import {
   runForCondition,
   sinkSideNodeIds
 } from './core/selectors'
-import type { EdgeDef, GeometryMap, Manifest, ManifestEntry, NodeDef, RouteDef, Topology, Trace } from './core/types'
+import type { DinicTrace, EdgeDef, GeometryMap, Manifest, ManifestEntry, NodeDef, RouteDef, Topology, Trace } from './core/types'
 
 // Mode Visualisasi: 'single' (Alifah: langkah demi langkah per pasangan) vs 'iterative' (Ganesh: seluruh jaringan & 8 rute)
 const initialMode = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('mode')
@@ -47,6 +49,17 @@ const geometry = ref<GeometryMap>({})
 const selectedRun = ref<ManifestEntry | null>(null)
 const activeTrace = ref<Trace | null>(null)
 const selectedRouteId = ref<string | null>(null)
+
+// Ford-Fulkerson (Alifah) atau Dinic (Elang); ?alg=dinic atau #dinic membuka Dinic langsung
+const algoritma = ref<'ff' | 'dinic'>(
+  typeof window !== 'undefined' &&
+    (new URLSearchParams(window.location.search).get('alg') === 'dinic' || window.location.hash === '#dinic')
+    ? 'dinic'
+    : 'ff'
+)
+const dinicTrace = ref<DinicTrace | null>(null)
+const isDinic = computed(() => algoritma.value === 'dinic' && viewMode.value === 'single' && !!dinicTrace.value)
+const dinicEntries = computed(() => (dinicTrace.value ? dinicTimeline(dinicTrace.value) : []))
 
 const terminalPairs = [
   { id: 'S1-T1', sourceCode: 'S1', sinkCode: 'T1' },
@@ -70,7 +83,7 @@ const selectedNode = ref<NodeDef | null>(null)
 const residualMode = ref(false)
 const showBaseMap = ref(true)
 
-const totalSteps = computed(() => activeTrace.value?.steps.length ?? 0)
+const totalSteps = computed(() => (isDinic.value ? dinicEntries.value.length : activeTrace.value?.steps.length ?? 0))
 const { currentStepIndex, isPlaying, playSpeed, toggle, reset, stop, setSpeed } = useReplay(totalSteps)
 const comparison = useComparison(topology, manifest, selectedRun)
 
@@ -123,13 +136,21 @@ watch(
 async function selectRun(entry: ManifestEntry) {
   stop()
   try {
-    activeTrace.value = await loadTrace(entry.filename)
+    const [ff, dinic] = await Promise.all([loadTrace(entry.filename), loadDinicTrace(entry.filename).catch(() => null)])
+    activeTrace.value = ff
+    dinicTrace.value = dinic
     selectedRun.value = entry
     currentStepIndex.value = 0
     errorMessage.value = null
   } catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Gagal memuat file trace.'
   }
+}
+
+function chooseAlgorithm(alg: 'ff' | 'dinic') {
+  if (algoritma.value === alg) return
+  algoritma.value = alg
+  reset()
 }
 
 function chooseCondition(cond: 'normal' | 'pasar') {
@@ -290,12 +311,26 @@ const revealKey = ref(0)
 watch(currentStepIndex, (now, before) => {
   if (now === before + 1) revealKey.value++
 })
-const previousEdgeFlows = computed<Record<number, number>>(() =>
-  activeTrace.value && currentStepIndex.value > 1 ? activeTrace.value.steps[currentStepIndex.value - 2].edgeFlows : {}
-)
+const dinicEntry = computed(() => (isDinic.value && currentStepIndex.value > 0 ? dinicEntries.value[currentStepIndex.value - 1] ?? null : null))
+const previousEdgeFlows = computed<Record<number, number>>(() => {
+  if (isDinic.value) {
+    const e = dinicEntry.value
+    return e?.kind === 'path' && e.step > 1 ? dinicTrace.value!.steps[e.step - 2].edgeFlows : {}
+  }
+  return activeTrace.value && currentStepIndex.value > 1 ? activeTrace.value.steps[currentStepIndex.value - 2].edgeFlows : {}
+})
+const nodeLevels = computed(() => {
+  const e = dinicEntry.value
+  return e && e.kind !== 'done' ? e.phase.levels : null
+})
+const levelEdgeIds = computed(() => {
+  const e = dinicEntry.value
+  return e && e.kind !== 'done' ? e.phase.levelEdges.map((r) => r.edgeId) : null
+})
 
 const currentEdgeFlows = computed<Record<number, number>>(() => {
   if (viewMode.value === 'iterative') return iterativeComputedFlows.value
+  if (isDinic.value) return flowsAt(dinicTrace.value!, dinicEntry.value)
   return currentStep.value?.edgeFlows ?? {}
 })
 
@@ -306,6 +341,10 @@ const effectiveCapacities = computed<Record<number, number>>(() => {
 
 const activePath = computed<number[]>(() => {
   if (viewMode.value === 'iterative') return iterativeCurrentStep.value?.path.map((edge) => edge.edgeId) ?? []
+  if (isDinic.value) {
+    const e = dinicEntry.value
+    return e?.kind === 'path' ? dinicTrace.value!.steps[e.step - 1].path : []
+  }
   return currentStep.value?.path ?? []
 })
 
@@ -396,7 +435,9 @@ const isMarketActive = computed(() =>
       <div class="px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div class="text-xs font-semibold uppercase tracking-wider text-amber-700">Kasus 4 · Pasar Tumpah Gasibu–Monju</div>
-          <h1 class="text-xl font-extrabold text-stone-900 leading-tight">Visualisasi Aliran Maksimum dengan Ford-Fulkerson</h1>
+          <h1 class="text-xl font-extrabold text-stone-900 leading-tight">
+            Visualisasi Aliran Maksimum dengan {{ isDinic ? 'Dinic' : 'Ford-Fulkerson' }}
+          </h1>
         </div>
 
         <!-- Mode Selector: Alifah vs Ganesh -->
@@ -420,6 +461,18 @@ const isMarketActive = computed(() =>
         </div>
 
         <div v-if="activeTrace" class="flex items-center gap-3">
+          <div v-if="viewMode === 'single' && dinicTrace" class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-1 text-xs font-bold">
+            <button
+              v-for="a in [{ k: 'ff', t: 'Ford-Fulkerson' }, { k: 'dinic', t: 'Dinic' }] as const"
+              :key="a.k"
+              type="button"
+              class="rounded-lg px-3.5 py-1.5 transition-all"
+              :class="algoritma === a.k ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500 hover:text-stone-900'"
+              @click="chooseAlgorithm(a.k)"
+            >
+              {{ a.t }}
+            </button>
+          </div>
           <span v-if="condition" class="rounded-full px-3 py-1 text-sm font-bold"
             :class="condition.key === 'normal' ? 'bg-emerald-100 text-emerald-800' : condition.key === 'pasar' ? 'bg-orange-100 text-orange-800' : 'bg-sky-100 text-sky-800'">
             {{ condition.title }}
@@ -608,10 +661,12 @@ const isMarketActive = computed(() =>
             :previous-edge-flows="previousEdgeFlows"
             :reveal-key="revealKey"
             :reveal-ms="Math.min(1500, playSpeed * 0.8)"
+            :node-levels="nodeLevels"
+            :level-edge-ids="levelEdgeIds"
             @select-edge="(e) => { selectedEdge = e; selectedNode = null }"
             @select-node="(n) => { selectedNode = n; selectedEdge = null }"
           >
-            <Legend :residual-mode="residualMode" />
+            <Legend :residual-mode="residualMode" :dinic="isDinic" />
             <div
               v-if="pathOutsideRoute"
               class="absolute top-4 left-1/2 -translate-x-1/2 z-[400] max-w-[80%] rounded-xl border border-amber-300 bg-amber-50/95 px-4 py-2 text-[13px] text-amber-900 shadow-md"
@@ -636,7 +691,7 @@ const isMarketActive = computed(() =>
           v-else-if="activeTrace"
           :total-steps="totalSteps"
           :current-step-index="currentStepIndex"
-          :total-flow="currentStep ? currentStep.totalFlow : 0"
+          :total-flow="isDinic ? totalAt(dinicTrace!, dinicEntry) : currentStep ? currentStep.totalFlow : 0"
           :max-flow="activeTrace.result.maxFlow"
           :is-playing="isPlaying"
           :play-speed="playSpeed"
@@ -672,6 +727,10 @@ const isMarketActive = computed(() =>
         </template>
 
         <!-- Panel Single Alifah -->
+        <template v-else-if="topology && isDinic && dinicTrace">
+          <DinicPanel :topology="topology" :trace="dinicTrace" :entry="dinicEntry" :ff-steps="activeTrace?.steps.length ?? 0" />
+          <CutPanel :topology="topology" :trace="dinicTrace as unknown as Trace" :is-final="isAtFinalStep" />
+        </template>
         <template v-else-if="topology && activeTrace">
           <AlgorithmPanel :topology="topology" :trace="activeTrace" :step-index="currentStepIndex" />
           <CutPanel :topology="topology" :trace="activeTrace" :is-final="isAtFinalStep" />

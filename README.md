@@ -131,6 +131,8 @@ Untuk pipeline Python, [`cases/scenarios/case_04_pasar_tumpah.yaml`](cases/scena
 
 Sebagai pembanding algoritma klasik dengan algoritma lanjutan (template dosen memetakan kasus 4 ke Ford-Fulkerson/Dinic), max flow juga dihitung dengan **Dinic**. Kodenya ada di [`algorithms/maxflow/dinic.py`](algorithms/maxflow/dinic.py) dan terdaftar di `AlgorithmRegistry` sebagai `dinic`. Tiap fase membangun level graph dengan BFS, lalu mencari blocking flow dengan DFS yang menyimpan pointer sisi per simpul supaya sisi yang sudah jenuh atau buntu tidak diperiksa ulang. Masukan, aturan α, dan nilai kembaliannya sama dengan `FordFulkerson`. Untuk event `DYNAMIC_EDGE_CAPACITY`, kalau kapasitas baru masih ≥ arus yang sedang lewat di ruas itu, arus lama dipertahankan dan perhitungan dilanjutkan dari graf residual (warm start). Kalau lebih kecil, max flow dihitung ulang dari nol.
 
+Dinic juga punya visualisasi sendiri di [/graph/visualisasi#dinic](https://maxflow-gasibu.vercel.app/graph/visualisasi#dinic) (tombol Ford-Fulkerson / Dinic di visualizer). Datanya dari `python -m algorithms.maxflow.dinic_trace`, yang mencatat level graph tiap fase BFS dan jalur blocking flow tiap langkah ke `visualizer/public/data/dinic_*.json` tanpa mengubah `dinic.py`.
+
 Visualisasi Ford-Fulkerson di [`visualizer/`](visualizer/) (Vue 3, Vite, TypeScript, Tailwind, Leaflet) menggambar augmenting path, sisa kapasitas, bottleneck, residual graph, dan min cut langkah demi langkah di atas peta, lengkap dengan perbandingan tanpa pasar dan pasar penuh serta analisis sensitivitas α dari 0 sampai 100%. Trace-nya dihasilkan algoritma di atas. Hasil build-nya ada di `graph/ff/` dan dibuka dari halaman Visualisasi.
 
 ### Data arus kendaraan
@@ -157,7 +159,7 @@ Visualisasi Ford-Fulkerson di [`visualizer/`](visualizer/) (Vue 3, Vite, TypeScr
 ├── vercel.json                 konfigurasi deploy Vercel
 ├── requirements.txt            paket Python untuk template dosen
 ├── .python-version             versi Python acuan (3.12)
-├── algorithms/                 solver: maxflow/ford_fulkerson.py, maxflow/dinic.py, maxflow/iterative_ford_fulkerson.py, dan registry.py
+├── algorithms/                 solver: maxflow/ford_fulkerson.py, maxflow/dinic.py (+ dinic_trace.py), maxflow/iterative_ford_fulkerson.py, dan registry.py
 ├── cases/
 │   ├── scenario_loader.py      pembaca YAML menjadi SpatialGraphModel
 │   └── scenarios/

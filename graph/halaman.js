@@ -206,7 +206,14 @@
       skala();
       addEventListener('resize', skala);
       frameAlifah.addEventListener('load', () => wrapAlifah.classList.add('siap'));
-      requestAnimationFrame(() => requestAnimationFrame(() => { frameAlifah.src = '/graph/ff/'; }));
+      // #dinic membuka visualizer langsung di mode Dinic (Elang), selain itu Ford-Fulkerson (Alifah)
+      const muat = () => { frameAlifah.src = location.hash === '#dinic' ? '/graph/ff/?alg=dinic' : '/graph/ff/'; };
+      requestAnimationFrame(() => requestAnimationFrame(muat));
+      addEventListener('hashchange', () => {
+        if (location.hash !== '#dinic' && location.hash !== '#ford-fulkerson') return;
+        muat();
+        $('#ford-fulkerson').scrollIntoView({ behavior: 'smooth' });
+      });
     }
 
     const wrapGanesh = $('#vis-iter'), frameGanesh = $('#bingkai-iter');

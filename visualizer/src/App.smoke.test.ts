@@ -109,6 +109,25 @@ describe('App (smoke)', () => {
     wrapper.unmount()
   })
 
+  it('mode Dinic: BFS level graph, jalur blocking flow, lalu BFS terakhir tidak sampai T', async () => {
+    const wrapper = await mountApp()
+    await clickByText(wrapper, 'button', 'Dinic')
+    await clickByText(wrapper, 'button', 'S2 → T1')
+    expect(wrapper.find('header').text()).toContain('dengan Dinic')
+    const player = wrapper.findComponent(StepPlayer)
+    player.vm.$emit('update:currentStepIndex', 1)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Fase 1: BFS level graph')
+    player.vm.$emit('update:currentStepIndex', 2)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Fase 1 · jalur ke-1')
+    player.vm.$emit('update:currentStepIndex', player.props('totalSteps') as number)
+    await flushPromises()
+    expect(wrapper.text()).toContain('BFS tidak sampai ke T1')
+    expect(wrapper.text()).toContain('Σ kapasitas potongan')
+    wrapper.unmount()
+  })
+
   it('mode residual memunculkan entri edge balik di legenda', async () => {
     const wrapper = await mountApp()
     expect(wrapper.text()).not.toContain('Edge balik (↩)')

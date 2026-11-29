@@ -1,0 +1,238 @@
+{
+  "meta": {
+    "caseId": "case_04_pasar_tumpah",
+    "algorithm": "dinic",
+    "source": 1,
+    "sink": 4,
+    "alpha": 0.0,
+    "pasarActive": false
+  },
+  "effectiveCapacity": {
+    "0": 1204.0,
+    "1": 1204.0,
+    "2": 2846.5,
+    "3": 1372.6,
+    "4": 3094.0,
+    "5": 1372.6,
+    "6": 1372.6,
+    "7": 1047.5,
+    "8": 2846.5,
+    "9": 2846.5,
+    "10": 1047.5,
+    "11": 3094.0,
+    "12": 1047.5,
+    "13": 2924.0,
+    "14": 2690.1,
+    "15": 1047.5,
+    "16": 2924.0,
+    "17": 2690.1,
+    "18": 1204.0,
+    "19": 674.2,
+    "20": 674.2,
+    "21": 674.2,
+    "22": 674.2,
+    "23": 674.2,
+    "24": 674.2,
+    "25": 4826.6,
+    "26": 4826.6,
+    "27": 4826.6,
+    "28": 4826.6,
+    "29": 2924.0,
+    "30": 3094.0,
+    "31": 100000.0,
+    "32": 100000.0,
+    "33": 100000.0,
+    "34": 100000.0
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "levels": {
+        "1": 0,
+        "3": 7,
+        "4": 6,
+        "5": 1,
+        "6": 2,
+        "7": 2,
+        "10": 3,
+        "11": 3,
+        "12": 4,
+        "13": 5,
+        "14": 5,
+        "15": 5,
+        "16": 6,
+        "17": 6,
+        "18": 4,
+        "19": 5,
+        "20": 6,
+        "21": 7,
+        "24": 3,
+        "25": 4,
+        "26": 5
+      },
+      "sinkLevel": 6,
+      "levelEdges": [
+        {
+          "edgeId": 0,
+          "backward": false
+        },
+        {
+          "edgeId": 1,
+          "backward": false
+        },
+        {
+          "edgeId": 2,
+          "backward": false
+        },
+        {
+          "edgeId": 3,
+          "backward": false
+        },
+        {
+          "edgeId": 4,
+          "backward": false
+        },
+        {
+          "edgeId": 9,
+          "backward": false
+        },
+        {
+          "edgeId": 10,
+          "backward": false
+        },
+        {
+          "edgeId": 11,
+          "backward": false
+        },
+        {
+          "edgeId": 12,
+          "backward": false
+        },
+        {
+          "edgeId": 13,
+          "backward": false
+        },
+        {
+          "edgeId": 14,
+          "backward": false
+        },
+        {
+          "edgeId": 19,
+          "backward": false
+        },
+        {
+          "edgeId": 20,
+          "backward": false
+        },
+        {
+          "edgeId": 22,
+          "backward": false
+        },
+        {
+          "edgeId": 23,
+          "backward": false
+        },
+        {
+          "edgeId": 25,
+          "backward": false
+        },
+        {
+          "edgeId": 26,
+          "backward": false
+        },
+        {
+          "edgeId": 27,
+          "backward": false
+        },
+        {
+          "edgeId": 28,
+          "backward": false
+        },
+        {
+          "edgeId": 29,
+          "backward": false
+        },
+        {
+          "edgeId": 30,
+          "backward": false
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "levels": {
+        "1": 0
+      },
+      "sinkLevel": null,
+      "levelEdges": []
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "phase": 1,
+      "path": [
+        0,
+        2,
+        4,
+        25,
+        29,
+        30
+      ],
+      "backward": [],
+      "bottleneck": 1204.0,
+      "totalFlow": 1204.0,
+      "edgeFlows": {
+        "0": 1204.0,
+        "1": 0.0,
+        "2": 1204.0,
+        "3": 0.0,
+        "4": 1204.0,
+        "5": 0.0,
+        "6": 0.0,
+        "7": 0.0,
+        "8": 0.0,
+        "9": 0.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 0.0,
+        "13": 0.0,
+        "14": 0.0,
+        "15": 0.0,
+        "16": 0.0,
+        "17": 0.0,
+        "18": 0.0,
+        "19": 0.0,
+        "20": 0.0,
+        "21": 0.0,
+        "22": 0.0,
+        "23": 0.0,
+        "24": 0.0,
+        "25": 1204.0,
+        "26": 0.0,
+        "27": 0.0,
+        "28": 0.0,
+        "29": 1204.0,
+        "30": 1204.0,
+        "31": 0.0,
+        "32": 0.0,
+        "33": 0.0,
+        "34": 0.0
+      },
+      "narrative": "Fase 1, jalur ke-1: DFS di level graph lewat Turun Pasupati / Jl. Tamansari → Jl. Cikapayang → Jl. Surapati (Barat) → Jl. Gasibu Atas → Jl. Sentot Alibasyah → Jl. Diponegoro Timur / Pusdai. Sisa tersempit 1204.0 skr/jam, total arus 1204.0 skr/jam."
+    }
+  ],
+  "result": {
+    "maxFlow": 1204.0,
+    "minCut": [
+      0
+    ],
+    "sourceSide": [
+      1
+    ]
+  },
+  "stats": {
+    "bfsPhases": 2,
+    "augmentingPaths": 1
+  }
+}

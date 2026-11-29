@@ -1,5 +1,5 @@
 import type { IterativeTrace } from './iterative'
-import type { GeometryMap, Manifest, RoutesFile, Topology, Trace } from './types'
+import type { DinicTrace, GeometryMap, Manifest, RoutesFile, Topology, Trace } from './types'
 
 /** URL berkas data publik; mengikuti `base` Vite agar tetap benar bila nanti dihosting di sub-path. */
 export function dataUrl(name: string): string {
@@ -51,4 +51,9 @@ export function loadTrace(filename: string): Promise<Trace> {
     traceCache.set(url, cached)
   }
   return cached
+}
+
+/** Trace Dinic pasangan dan alpha yang sama dengan trace Ford-Fulkerson: trace_S1_T1_a0.json -> dinic_S1_T1_a0.json. */
+export function loadDinicTrace(ffFilename: string): Promise<DinicTrace> {
+  return fetchJson<DinicTrace>(dataUrl(ffFilename.replace(/^trace_/, 'dinic_')), 'trace Dinic')
 }

@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "caseId": "case_04_pasar_tumpah",
+    "algorithm": "dinic",
+    "source": 2,
+    "sink": 3,
+    "alpha": 1.0,
+    "pasarActive": true
+  },
+  "effectiveCapacity": {
+    "0": 1204.0,
+    "1": 1204.0,
+    "2": 2846.5,
+    "3": 1372.6,
+    "4": 3094.0,
+    "5": 1372.6,
+    "6": 1372.6,
+    "7": 1047.5,
+    "8": 2846.5,
+    "9": 2846.5,
+    "10": 1047.5,
+    "11": 3094.0,
+    "12": 1047.5,
+    "13": 2924.0,
+    "14": 2690.1,
+    "15": 1047.5,
+    "16": 2924.0,
+    "17": 2690.1,
+    "18": 1204.0,
+    "19": 0.0,
+    "20": 674.2,
+    "21": 674.2,
+    "22": 674.2,
+    "23": 674.2,
+    "24": 674.2,
+    "25": 0.0,
+    "26": 4826.6,
+    "27": 4826.6,
+    "28": 4826.6,
+    "29": 2924.0,
+    "30": 3094.0,
+    "31": 100000.0,
+    "32": 100000.0,
+    "33": 100000.0,
+    "34": 100000.0
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "levels": {
+        "2": 0,
+        "4": 10,
+        "7": 3,
+        "8": 1,
+        "9": 2,
+        "10": 4,
+        "11": 2,
+        "18": 5,
+        "19": 6,
+        "20": 7,
+        "21": 8,
+        "22": 9,
+        "23": 9,
+        "24": 4,
+        "27": 11
+      },
+      "sinkLevel": null,
+      "levelEdges": [
+        {
+          "edgeId": 4,
+          "backward": false
+        },
+        {
+          "edgeId": 5,
+          "backward": false
+        },
+        {
+          "edgeId": 6,
+          "backward": false
+        },
+        {
+          "edgeId": 7,
+          "backward": false
+        },
+        {
+          "edgeId": 8,
+          "backward": false
+        },
+        {
+          "edgeId": 9,
+          "backward": false
+        },
+        {
+          "edgeId": 11,
+          "backward": false
+        },
+        {
+          "edgeId": 12,
+          "backward": false
+        },
+        {
+          "edgeId": 13,
+          "backward": false
+        },
+        {
+          "edgeId": 14,
+          "backward": false
+        },
+        {
+          "edgeId": 15,
+          "backward": false
+        },
+        {
+          "edgeId": 16,
+          "backward": false
+        },
+        {
+          "edgeId": 17,
+          "backward": false
+        },
+        {
+          "edgeId": 18,
+          "backward": false
+        },
+        {
+          "edgeId": 34,
+          "backward": false
+        }
+      ]
+    }
+  ],
+  "steps": [],
+  "result": {
+    "maxFlow": 0.0,
+    "minCut": [
+      19,
+      25
+    ],
+    "sourceSide": [
+      2,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      27
+    ]
+  },
+  "stats": {
+    "bfsPhases": 1,
+    "augmentingPaths": 0
+  }
+}

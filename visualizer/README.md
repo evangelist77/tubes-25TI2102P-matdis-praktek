@@ -11,6 +11,11 @@ Bila berkas itu belum ada, keempat pasangan dihitung di browser (`solveMaxFlow` 
 cadangan dan console memberi peringatan. Saat `npm run dev`, trace Python juga dicocokkan dengan hitungan browser
 dan perbedaannya ditulis di console.
 
+Mode **Dinic** (tombol Ford-Fulkerson / Dinic di kanan atas, atau buka dengan `?alg=dinic`) membaca
+`dinic_<S>_<T>_a<alpha>.json` dari `python3 -m algorithms.maxflow.dinic_trace`. Setiap fase ditampilkan sebagai
+BFS level graph (label L0, L1, ... di simpul dan ruas level graph bergaris putus biru muda), lalu jalur-jalur
+blocking flow di fase itu, dan diakhiri BFS yang tidak sampai ke T.
+
 ## Menjalankan
 
 Prasyarat: **Node.js 20 atau lebih baru** (`node -v`).
@@ -76,6 +81,7 @@ cases/scenarios/case_04_pasar_tumpah.yaml ─(convert:yaml + labels.json)─▶ 
 graph/index.html (web tim) ─(build:map)─▶ geometry.json (bentuk jalan) + routes.json (8 rute)
 topology.json ─(python -m algorithms.maxflow.ford_fulkerson)─▶ trace_*.json + manifest.json   (solver Python Elang)
 topology.json ─(iterative_ford_fulkerson.py)─▶ iterative_a<alpha>.json (mode Iterative)
+topology.json ─(python -m algorithms.maxflow.dinic_trace)─▶ dinic_*.json (mode Dinic, pasangan dan alpha sama dengan manifest)
 ```
 
 - **Kondisi.** `manifest.json` memuat `observedAlpha` = penyempitan ruas Jl. Gasibu Atas saat *pasar penuh*. Sekarang
