@@ -23,7 +23,10 @@ const ratioSteps = [
       <div>
         <div class="text-[11px] font-bold uppercase text-stone-500 mb-1">Kepenuhan ruas (arus/kapasitas)</div>
         <div class="flex items-center gap-1.5 mb-1">
-          <span class="h-2 w-8 rounded" style="background:#94a3b8"></span><span>Belum dialiri</span>
+          <span class="h-2 w-8 rounded" style="background:#94a3b8"></span><span>Arus 0 (belum atau tidak dialiri)</span>
+        </div>
+        <div class="flex items-center gap-1.5 mb-1">
+          <span class="h-2 w-8 rounded bg-emerald-500 flex items-center justify-around"><i v-for="i in 3" :key="i" class="h-1 w-1 rounded-full bg-white"></i></span><span>Titik bergerak = arah arus</span>
         </div>
         <div class="flex h-2 overflow-hidden rounded">
           <span v-for="s in ratioSteps" :key="s.label" class="flex-1" :style="{ backgroundColor: s.color }"></span>

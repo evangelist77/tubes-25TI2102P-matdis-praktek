@@ -71,6 +71,10 @@ const isPair = (s: string, t: string) => props.selected?.sourceCode === s && pro
           </div>
         </div>
       </button>
+      <p class="text-[11px] leading-snug text-stone-500">
+        Rute hanya menyorot ruasnya di peta. Algoritma tetap mencari jalur sendiri di seluruh jaringan, jadi rute yang
+        disorot belum tentu dialiri.
+      </p>
     </div>
   </div>
 </template>

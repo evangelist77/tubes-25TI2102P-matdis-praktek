@@ -53,3 +53,18 @@
   background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
   background-size: 18px 18px;
 }
+
+/* titik bergerak di ruas yang dialiri, arah gerak = arah arus */
+.arus-jalan {
+  animation: arus-jalan 0.8s linear infinite;
+}
+@keyframes arus-jalan {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arus-jalan {
+    animation: none;
+  }
+}

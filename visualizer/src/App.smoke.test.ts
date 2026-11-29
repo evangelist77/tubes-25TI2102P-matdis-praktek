@@ -96,6 +96,19 @@ describe('App (smoke)', () => {
     wrapper.unmount()
   })
 
+  it('rute yang tidak dialiri diberi alasan: ruas potong sudah penuh oleh jalur lain', async () => {
+    const wrapper = await mountApp()
+    await clickByText(wrapper, 'button', 'S1 → T1')
+    await clickByText(wrapper, 'button', 'Koridor Utara Gasibu')
+    const player = wrapper.findComponent(StepPlayer)
+    player.vm.$emit('update:currentStepIndex', player.props('totalSteps') as number)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Arus di rute ini (hasil akhir)')
+    expect(wrapper.text()).toContain('0 / 674.2')
+    expect(wrapper.text()).toContain('ruas potong (min-cut) dan juga bagian rute ini')
+    wrapper.unmount()
+  })
+
   it('mode residual memunculkan entri edge balik di legenda', async () => {
     const wrapper = await mountApp()
     expect(wrapper.text()).not.toContain('Edge balik (↩)')
