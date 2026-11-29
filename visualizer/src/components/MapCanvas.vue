@@ -37,6 +37,11 @@ const props = withDefaults(
     marketActive?: boolean
     /** gunakan peta tanpa tinggi minimum pada layout embed yang lebih pendek */
     compact?: boolean
+    /** arus sebelum langkah ini, dipakai selama jalur langkah ini sedang digambar */
+    previousEdgeFlows?: Record<number, number>
+    /** berubah = jalur langkah ini digambar ruas demi ruas dari S ke T selama revealMs */
+    revealKey?: number
+    revealMs?: number
   }>(),
   {
     geometry: () => ({}),
@@ -54,7 +59,10 @@ const props = withDefaults(
     halos: () => [],
     activeTerminals: () => [],
     marketActive: true,
-    compact: false
+    compact: false,
+    previousEdgeFlows: () => ({}),
+    revealKey: 0,
+    revealMs: 0
   }
 )
 
@@ -72,7 +80,33 @@ let nodeLayer: L.LayerGroup | null = null
 let resizeObserver: ResizeObserver | null = null
 let lastFitKey = ''
 
-const NEUTRAL = '#94a3b8' // ruas yang belum dialiri
+const NEUTRAL = '#94a3b8' // ruas yang arusnya 0
+
+// jumlah ruas jalur langkah ini yang sudah digambar; Infinity = semua
+let revealed = Infinity
+let revealTimer: ReturnType<typeof setInterval> | null = null
+
+function stopReveal() {
+  if (revealTimer) clearInterval(revealTimer)
+  revealTimer = null
+  revealed = Infinity
+}
+
+watch(
+  () => props.revealKey,
+  () => {
+    stopReveal()
+    const n = props.activePath.length
+    if (!props.revealMs || n === 0) return
+    revealed = 0
+    renderGraph()
+    revealTimer = setInterval(() => {
+      revealed++
+      if (revealed >= n) stopReveal()
+      renderGraph()
+    }, props.revealMs / n)
+  }
+)
 const toLatLng = (p: LonLat): L.LatLngTuple => [p[1], p[0]]
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -182,6 +216,8 @@ function tooltipHtml(edge: EdgeDef, from: NodeDef, to: NodeDef, flow: number, ca
     </div>`
 }
 
+const hasFlow = (id: number) => (props.edgeFlows[id] ?? 0) > 0 || props.activePath.includes(id)
+
 function renderEdges(nodeMap: Map<number, NodeDef>) {
   if (!edgeLayer || !haloLayer || !props.topology) return
   const visible = props.visibleEdgeIds ? new Set(props.visibleEdgeIds) : null
@@ -197,17 +233,21 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
 
   for (const edge of props.topology.edges) {
     if (edge.isVirtual) continue
-    if (visible && !visible.has(edge.id)) continue
+    // ruas di luar rute yang disorot tetap digambar kalau dialiri, supaya jalur arus sebenarnya kelihatan
+    if (visible && !visible.has(edge.id) && !hasFlow(edge.id)) continue
     const line = edgeLine(edge, nodeMap)
     const from = nodeMap.get(edge.from)
     const to = nodeMap.get(edge.to)
     if (!line || !from || !to) continue
 
-    const flow = props.edgeFlows[edge.id] ?? 0
+    // ruas jalur yang belum sampai giliran digambar masih memakai arus sebelum langkah ini
+    const pathIdx = props.activePath.indexOf(edge.id)
+    const pending = pathIdx >= revealed
+    const flow = (pending ? props.previousEdgeFlows[edge.id] : props.edgeFlows[edge.id]) ?? 0
     const capacity = props.effectiveCapacities[edge.id] ?? edge.capacity
     const latlngs = line.map(toLatLng)
     const isClosed = capacity === 0
-    const isAugmenting = props.activePath.includes(edge.id)
+    const isAugmenting = pathIdx >= 0 && !pending
     const isAugmentingReverse = isAugmenting && props.activePathReverse.includes(edge.id)
     const isMinCut = props.minCutEdges.includes(edge.id)
     const isGhost = props.residualMode && !forwardResidualIds.has(edge.id)
@@ -258,6 +298,21 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
     core.on('click', () => emit('select-edge', edge))
     edgeLayer.addLayer(core)
 
+    // titik putih bergerak searah ruas = ruas ini sedang dialiri
+    if (flow > 0 && !isClosed && !props.residualMode) {
+      edgeLayer.addLayer(
+        L.polyline(latlngs, {
+          color: '#ffffff',
+          weight: Math.max(2.5, weight * 0.45),
+          opacity: 0.95,
+          dashArray: '1, 14',
+          lineCap: 'round',
+          className: 'arus-jalan',
+          interactive: false
+        })
+      )
+    }
+
     // --- panah arah di 70% panjang ruas
     const arrow = pointAlong(line, 0.7)
     edgeLayer.addLayer(
@@ -275,7 +330,7 @@ function renderEdges(nodeMap: Map<number, NodeDef>) {
     let text: string
     if (isClosed) text = 'TUTUP · 0'
     else if (props.residualMode) text = isGhost ? 'sisa 0' : `sisa ${capacity - flow}`
-    else text = flow > 0 ? `${flow} / ${capacity}` : `${capacity}`
+    else text = `${flow} / ${capacity}`
     if (isMarketNow && !isClosed) text = `PASAR · ${text}`
     edgeLayer.addLayer(
       L.marker([mid.lat, mid.lng], {
@@ -315,7 +370,7 @@ function renderNodes(nodeMap: Map<number, NodeDef>) {
   const touched = new Set<number>()
   if (visible) {
     for (const e of props.topology.edges) {
-      if (visible.has(e.id)) {
+      if (visible.has(e.id) || (!e.isVirtual && hasFlow(e.id))) {
         touched.add(e.from)
         touched.add(e.to)
       }
@@ -415,6 +470,7 @@ watch(
 
 onMounted(initMap)
 onUnmounted(() => {
+  stopReveal()
   resizeObserver?.disconnect()
   mapInstance?.remove()
   mapInstance = null

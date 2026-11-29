@@ -284,6 +284,15 @@ const iterativeTotalMaxFlow = computed(() => {
   return iterativeResult.value?.maxFlow ?? 0
 })
 
+// maju satu langkah = jalur langkah itu digambar ruas demi ruas dari S ke T
+const revealKey = ref(0)
+watch(currentStepIndex, (now, before) => {
+  if (now === before + 1) revealKey.value++
+})
+const previousEdgeFlows = computed<Record<number, number>>(() =>
+  activeTrace.value && currentStepIndex.value > 1 ? activeTrace.value.steps[currentStepIndex.value - 2].edgeFlows : {}
+)
+
 const currentEdgeFlows = computed<Record<number, number>>(() => {
   if (viewMode.value === 'iterative') return iterativeComputedFlows.value
   return currentStep.value?.edgeFlows ?? {}
@@ -586,6 +595,9 @@ const isMarketActive = computed(() =>
             :halos="halos"
             :active-terminals="activeTerminals"
             :market-active="isMarketActive"
+            :previous-edge-flows="previousEdgeFlows"
+            :reveal-key="revealKey"
+            :reveal-ms="Math.min(1500, playSpeed * 0.8)"
             @select-edge="(e) => { selectedEdge = e; selectedNode = null }"
             @select-node="(n) => { selectedNode = n; selectedEdge = null }"
           >
@@ -594,7 +606,7 @@ const isMarketActive = computed(() =>
               v-if="pathOutsideRoute"
               class="absolute top-4 left-1/2 -translate-x-1/2 z-[400] max-w-[80%] rounded-xl border border-amber-300 bg-amber-50/95 px-4 py-2 text-[13px] text-amber-900 shadow-md"
             >
-              Jalur langkah ini tidak melewati rute yang dipilih. Pilih <b>Semua Cabang Rute</b> untuk melihatnya di peta.
+              Jalur langkah ini tidak melewati rute yang disorot. Ruas yang dialiri tetap digambar di peta.
             </div>
           </MapCanvas>
         </div>
